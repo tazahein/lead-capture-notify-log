@@ -1,0 +1,334 @@
+{
+  "name": "lead-capture-notify-log",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Get in touch",
+        "formDescription": "Tell us a bit about your project and we'll get back to you within 24 hours.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Company"
+            },
+            {
+              "fieldLabel": "What can we help you with?",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Budget",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Under $1,000"
+                  },
+                  {
+                    "option": "$1,000 – $5,000"
+                  },
+                  {
+                    "option": "$5,000 – $20,000"
+                  },
+                  {
+                    "option": "$20,000+"
+                  },
+                  {
+                    "option": "Not sure yet"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "72c4c14c-b51d-4185-994d-3edf8a275ef8",
+      "name": "On form submission",
+      "webhookId": "21775305-a0ef-48b6-b0cf-0780243edd13"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a sales lead qualification assistant. Score the inbound lead below as hot, warm, or cold, and give a one-sentence reason.\n\nScoring guide:\n- hot = clear, specific need AND budget of $5,000 or more, or an urgent/well-defined project\n- warm = real interest but smaller or unclear budget, or still exploring\n- cold = vague, no real project, tiny/no budget, or looks like spam\n\nLead details:\nName: {{ $json['Full Name'] }}\nEmail: {{ $json['Email'] }}\nCompany: {{ $json['Company'] }}\nMessage: {{ $json['What can we help you with?'] }}\nBudget: {{ $json['Budget'] }}",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c8165e4f-c44c-4819-b743-f25e4e9da058",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-6",
+          "cachedResultName": "Claude Sonnet 4.6"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        208
+      ],
+      "id": "713e4608-f798-4cb0-994f-32349742973a",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "lFXNGT0iE6096gj6",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"score\": \"hot\",\n  \"reason\": \"Clear, specific need with a strong budget.\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        208
+      ],
+      "id": "fbd73d4e-5f9d-43c1-a7f4-437b095e0b61",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1KEVdQRC3QVjWdE4s62pqrFF19nG5useBBxr7G7hAwK8",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KEVdQRC3QVjWdE4s62pqrFF19nG5useBBxr7G7hAwK8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KEVdQRC3QVjWdE4s62pqrFF19nG5useBBxr7G7hAwK8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $('On form submission').item.json.submittedAt }}",
+            "score": "={{ $json.output.score }}",
+            "reason": "={{ $json.output.reason }}",
+            "name": "={{ $('On form submission').item.json['Full Name'] }}",
+            "email": "={{ $('On form submission').item.json['Email'] }}",
+            "company": "={{ $('On form submission').item.json['Company'] }}",
+            "message": "={{ $('On form submission').item.json['What can we help you with?'] }}",
+            "budget": "={{ $('On form submission').item.json['Budget'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        0
+      ],
+      "id": "b6928408-4ec6-48a0-a056-ccbcbfd1bf35",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ghSVYp3PMtnvala8",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "8065594842",
+        "text": "=🔔 New Lead ({{ $('AI Agent').item.json.output.score }})  👤 {{ $('On form submission').item.json['Full Name'] }} 🏢 {{ $('On form submission').item.json['Company'] }} 📧 {{ $('On form submission').item.json['Email'] }} 💰 {{ $('On form submission').item.json['Budget'] }}  📝 {{ $('On form submission').item.json['What can we help you with?'] }}  🤖 {{ $('AI Agent').item.json.output.reason }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "fe21f2dd-0b7a-4229-a087-a577374817e1",
+      "name": "Send a text message",
+      "webhookId": "95de4ac6-445e-408f-b17f-56478d235027",
+      "credentials": {
+        "telegramApi": {
+          "id": "qaw6NCYHiU0H2MEE",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4becb1c2-752e-4e4f-afcb-05a22f223e64",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f23239bc0d817522f546f4d7a3b9a6ee354b2b9eae00e43ae92f1a07486ae5e4"
+  },
+  "nodeGroups": [],
+  "id": "nd0oLyzETXscO4re",
+  "tags": []
+}
